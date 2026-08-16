@@ -83,11 +83,16 @@ func (r *MemoryRepository) FindBooking(ctx context.Context, id string) (domain.B
 }
 
 func (r *MemoryRepository) ListBookings(ctx context.Context, from, to time.Time) ([]domain.Booking, error) {
-	ctx = context.Background()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	bookings := make([]domain.Booking, 0, len(r.bookings))
 	for _, booking := range r.bookings {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if (booking.Date.Equal(from) || booking.Date.After(from)) && (booking.Date.Equal(to) || booking.Date.Before(to)) {
 			bookings = append(bookings, booking)
 		}

@@ -16,12 +16,21 @@ func NewReportService(repository Repository) *ReportService {
 }
 
 func (s *ReportService) Usage(ctx context.Context, from, to time.Time) (domain.UsageReport, error) {
-	bookings, err := s.repository.ListBookings(context.Background(), from, to)
+	if err := ctx.Err(); err != nil {
+		return domain.UsageReport{}, err
+	}
+	bookings, err := s.repository.ListBookings(ctx, from, to)
 	if err != nil {
+		return domain.UsageReport{}, err
+	}
+	if err := ctx.Err(); err != nil {
 		return domain.UsageReport{}, err
 	}
 	report := domain.UsageReport{From: from, To: to}
 	for _, booking := range bookings {
+		if err := ctx.Err(); err != nil {
+			return domain.UsageReport{}, err
+		}
 		switch booking.Status {
 		case domain.BookingScheduled:
 			report.Scheduled++
