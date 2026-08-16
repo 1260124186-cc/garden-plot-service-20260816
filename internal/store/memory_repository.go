@@ -60,7 +60,8 @@ func (r *MemoryRepository) FindPlot(ctx context.Context, id string) (*domain.Plo
 	defer r.mu.RUnlock()
 	plot, found := r.plots[id]
 	if !found {
-		return nil, true, nil
+		// 地块不存在或已删除时返回 found=false,调用方据此返回未找到提示,避免解引用空指针
+		return nil, false, nil
 	}
 	return &plot, true, nil
 }
