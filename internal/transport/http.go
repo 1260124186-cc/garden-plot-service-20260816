@@ -137,9 +137,16 @@ func decode(w http.ResponseWriter, r *http.Request, target any) bool {
 }
 
 func writeError(w http.ResponseWriter, err error) {
-	status := http.StatusBadRequest
-	if errors.Is(err, service.ErrNotFound) {
+	status := http.StatusInternalServerError
+	switch {
+	case errors.Is(err, service.ErrNotFound):
 		status = http.StatusNotFound
+	case errors.Is(err, domain.ErrInvalidMember),
+		errors.Is(err, domain.ErrInvalidPlot),
+		errors.Is(err, domain.ErrInvalidBooking),
+		errors.Is(err, service.ErrPlotUnavailable),
+		errors.Is(err, service.ErrInvalidState):
+		status = http.StatusBadRequest
 	}
 	writeJSON(w, status, map[string]string{"error": err.Error()})
 }

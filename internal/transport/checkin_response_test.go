@@ -1,6 +1,7 @@
 package transport_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net/http"
@@ -42,5 +43,20 @@ func TestCheckInReportsStorageFailureAsServerError(t *testing.T) {
 	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/bookings/"+booking.ID+"/check-in", nil))
 	if response.Code != http.StatusInternalServerError {
 		t.Fatalf("expected 500 when check-in cannot be saved, got %d: %s", response.Code, response.Body.String())
+	}
+}
+
+func TestValidationErrorsRemainBadRequest(t *testing.T) {
+	repository := store.NewMemoryRepository()
+	handler := transport.NewHandler(service.NewBookingService(repository), service.NewReportService(repository))
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/members", bytes.NewBufferString(`{}`)))
+
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid member, got %d: %s", response.Code, response.Body.String())
+	}
+	if response.Body.String() != "{\"error\":\"member id and name are required\"}\n" {
+		t.Fatalf("unexpected validation response: %s", response.Body.String())
 	}
 }
