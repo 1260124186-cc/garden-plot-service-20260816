@@ -60,7 +60,7 @@ func (r *MemoryRepository) FindPlot(ctx context.Context, id string) (*domain.Plo
 	defer r.mu.RUnlock()
 	plot, found := r.plots[id]
 	if !found {
-		return nil, true, nil
+		return nil, false, nil
 	}
 	return &plot, true, nil
 }
