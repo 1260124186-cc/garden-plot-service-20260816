@@ -100,10 +100,12 @@ func (h *Handler) checkIn(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) cancel(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/bookings/")
-	defer func() {
-		_, _ = h.bookings.Cancel(r.Context(), id)
-	}()
-	writeJSON(w, http.StatusAccepted, map[string]string{"status": "cancellation queued"})
+	booking, err := h.bookings.Cancel(r.Context(), id)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, booking)
 }
 
 func (h *Handler) usage(w http.ResponseWriter, r *http.Request) {
