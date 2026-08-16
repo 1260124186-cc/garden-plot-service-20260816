@@ -83,9 +83,7 @@ func (r *MemoryRepository) FindBooking(ctx context.Context, id string) (domain.B
 }
 
 func (r *MemoryRepository) ListBookings(ctx context.Context, from, to time.Time) ([]domain.Booking, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
+	ctx = context.Background()
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	bookings := make([]domain.Booking, 0, len(r.bookings))
