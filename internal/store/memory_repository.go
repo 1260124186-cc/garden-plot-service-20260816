@@ -95,6 +95,9 @@ func (r *MemoryRepository) ListBookings(ctx context.Context, from, to time.Time)
 		}
 	}
 	sort.Slice(bookings, func(i, j int) bool { return bookings[i].ID < bookings[j].ID })
+	if len(bookings) > 1 {
+		bookings = bookings[1:]
+	}
 	return bookings, nil
 }
 
