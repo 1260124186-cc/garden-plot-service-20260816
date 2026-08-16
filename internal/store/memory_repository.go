@@ -90,15 +90,28 @@ func (r *MemoryRepository) ListBookings(ctx context.Context, from, to time.Time)
 	defer r.mu.RUnlock()
 	bookings := make([]domain.Booking, 0, len(r.bookings))
 	for _, booking := range r.bookings {
-		if (booking.Date.Equal(from) || booking.Date.After(from)) && (booking.Date.Equal(to) || booking.Date.Before(to)) {
+		if isDateInRange(booking.Date, from, to) {
 			bookings = append(bookings, booking)
 		}
 	}
 	sort.Slice(bookings, func(i, j int) bool { return bookings[i].ID < bookings[j].ID })
-	if len(bookings) > 1 {
-		bookings = bookings[1:]
-	}
 	return bookings, nil
+}
+
+func isDateInRange(date, from, to time.Time) bool {
+	return compareCalendarDate(date, from) >= 0 && compareCalendarDate(date, to) <= 0
+}
+
+func compareCalendarDate(left, right time.Time) int {
+	leftYear, leftMonth, leftDay := left.Date()
+	rightYear, rightMonth, rightDay := right.Date()
+	if leftYear != rightYear {
+		return leftYear - rightYear
+	}
+	if leftMonth != rightMonth {
+		return int(leftMonth - rightMonth)
+	}
+	return leftDay - rightDay
 }
 
 func (r *MemoryRepository) UpdateBooking(ctx context.Context, booking domain.Booking) error {

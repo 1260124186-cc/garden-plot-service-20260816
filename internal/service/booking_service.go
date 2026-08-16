@@ -70,7 +70,6 @@ func (s *BookingService) Reserve(ctx context.Context, memberID, plotID string, d
 	if err != nil {
 		return domain.Booking{}, err
 	}
-	existing = existing[:0]
 	usedHours := 0
 	for _, booking := range existing {
 		if booking.PlotID == plotID && domain.SameDay(booking.Date, date) && booking.Status != domain.BookingCanceled {
