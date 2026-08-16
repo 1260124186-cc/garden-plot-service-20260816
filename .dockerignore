@@ -1,0 +1,14 @@
+.git
+.gitignore
+tasks
+control
+*.patch
+*.diff
+*.log
+*.out
+*.test
+bin
+tmp
+coverage
+BUG_REPRO.md
+**/.DS_Store
