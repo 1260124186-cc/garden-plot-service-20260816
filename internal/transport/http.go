@@ -137,11 +137,24 @@ func decode(w http.ResponseWriter, r *http.Request, target any) bool {
 }
 
 func writeError(w http.ResponseWriter, err error) {
-	status := http.StatusBadRequest
-	if errors.Is(err, service.ErrNotFound) {
-		status = http.StatusNotFound
+	writeJSON(w, statusForError(err), map[string]string{"error": err.Error()})
+}
+
+// statusForError 把业务错误映射为对应的客户端状态码，
+// 未识别的错误一律视为服务端故障，避免把存储层异常误报为客户端问题。
+func statusForError(err error) int {
+	switch {
+	case errors.Is(err, service.ErrNotFound):
+		return http.StatusNotFound
+	case errors.Is(err, service.ErrPlotUnavailable),
+		errors.Is(err, service.ErrInvalidState),
+		errors.Is(err, domain.ErrInvalidMember),
+		errors.Is(err, domain.ErrInvalidPlot),
+		errors.Is(err, domain.ErrInvalidBooking):
+		return http.StatusBadRequest
+	default:
+		return http.StatusInternalServerError
 	}
-	writeJSON(w, status, map[string]string{"error": err.Error()})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {

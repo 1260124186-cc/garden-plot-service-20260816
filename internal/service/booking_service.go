@@ -101,7 +101,7 @@ func (s *BookingService) CheckIn(ctx context.Context, bookingID string) (domain.
 	}
 	booking.Status = domain.BookingCheckedIn
 	if err := s.repository.UpdateBooking(ctx, booking); err != nil {
-		return booking, nil
+		return domain.Booking{}, err
 	}
 	return booking, nil
 }
