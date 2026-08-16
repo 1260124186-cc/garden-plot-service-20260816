@@ -52,14 +52,17 @@ func (r *MemoryRepository) SavePlot(ctx context.Context, plot domain.Plot) error
 	return nil
 }
 
-func (r *MemoryRepository) FindPlot(ctx context.Context, id string) (domain.Plot, bool, error) {
+func (r *MemoryRepository) FindPlot(ctx context.Context, id string) (*domain.Plot, bool, error) {
 	if err := ctx.Err(); err != nil {
-		return domain.Plot{}, false, err
+		return nil, false, err
 	}
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	plot, found := r.plots[id]
-	return plot, found, nil
+	if !found {
+		return nil, true, nil
+	}
+	return &plot, true, nil
 }
 
 func (r *MemoryRepository) SaveBooking(ctx context.Context, booking domain.Booking) error {
