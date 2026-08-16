@@ -117,9 +117,9 @@ func (s *BookingService) Cancel(ctx context.Context, bookingID string) (domain.B
 	if booking.Status != domain.BookingCheckedIn {
 		return domain.Booking{}, ErrInvalidState
 	}
-	booking.Status = domain.BookingCanceled
-	if err := s.repository.UpdateBooking(ctx, booking); err != nil {
-		return domain.Booking{}, err
-	}
+	defer func() {
+		booking.Status = domain.BookingCanceled
+		_ = s.repository.UpdateBooking(ctx, booking)
+	}()
 	return booking, nil
 }
